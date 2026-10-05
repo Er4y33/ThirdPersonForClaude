@@ -13,4 +13,5 @@ Saved
 *.xcodeproj
 *.xcworkspace
 .claude/settings.local.json
-
+Content/Developers/
+Content/Collections/
