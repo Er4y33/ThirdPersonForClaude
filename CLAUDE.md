@@ -4,15 +4,18 @@ Ogrenci: Eray Cocuk - 23020021023
 Ders: Dijital Oyun Gelistirme Projesi IV
 
 ## Proje
-- Unreal Engine 5.8, Third Person sablonu
-- Claude Code + Unreal MCP ile calisma laboratuvari
+- Unreal Engine 5.8, Third Person sablonu, sadece Blueprint. C++ kodu yazma.
+- Donem boyunca tek proje. Her hafta Content/23020021023/HXX/ klasoru (Blueprints, Data, Materials, Maps).
+- Yeni asset'leri /Game/23020021023/ altinda, o haftanin klasorunde olustur.
+- Isimler: BP_, M_, MI_, E_, L_, IA_, IMC_, W_
 
 ## Kurallar
 - Degisiklikten once kullaniciya ne yapacagini anlat ve onay al.
 - Her degisiklikten once ve sonra git commit yapilir.
-- Content/ altindaki asset'leri silme veya tasima, once sor.
+- Bir asset'i silmeden veya tasimadan once sor.
 - Commit mesajlari kisa ve net olsun: "Claude: 5x5 kup grid eklendi".
 - Binaries, Intermediate, Saved, DerivedDataCache klasorlerine dokunma.
+- Her gorevin sonunda "Ne yaptim" listesi yaz: hangi araclari kullandin, neyi degistirdin veya degistirmedin.
 
 ## Calisma dongusu
 1. Unreal'da Save All
