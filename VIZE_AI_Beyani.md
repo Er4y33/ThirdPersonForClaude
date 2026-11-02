@@ -4,7 +4,7 @@
 **Ders:** Dijital Oyun Geliştirme Projesi IV
 **Proje:** ThirdPersonForClaude (UE 5.8) – Level: `Content/23020021023/Vize/Maps/L_Vize_Bulmaca`
 **Blueprint'ler:** `Content/23020021023/Vize/Blueprints/` (BP_VirusGrid, BP_VirusBlock, BP_VirusController, BP_VirusGameMode, W_VirusHUD)
-**Araç:** Claude Code + Unreal MCP (Blueprint okuma/yazma araçları)
+**Araç:** Claude Code + Unreal MCP (Blueprint okuma/yazma araçları). Claude Code'un planlarını ve prompt'larımı ayrıca Claude (sohbet) ile değerlendirdim.
 **Lab'ın teslim edilen hali:** `h05-lab` git etiketi
 
 ---
@@ -94,6 +94,32 @@ Her seferinde aynı düzeni uyguladım:
 **Doğrulama:** L_H05_Bulmaca'da Virüs/Aşı satırı ve mor blok yok. L_Vize_Bulmaca'da virüs, temizleme ve aşı çalışıyor.
 
 **Öğrendiğim:** Bir haftanın lab'ını vize için doğrudan değiştirmek yerine baştan ayrı bir kopya üzerinde çalışmalıydım. Git etiketi (`h05-lab`) sayesinde lab'ı tek komutla geri alabildim.
+
+---
+
+## Kural değişikliği ve görsel iyileştirmeler (ayırmadan sonra)
+
+### Kural değişikliği: seçili kart da virüs kapabilir
+Test sırasında virüsün **seçili kartlara hiç bulaşmadığını** fark ettim. Oyuncu iki kartı seçip bekleterek onları koruyabiliyordu. Kuralı değiştirdim: **virüs seçili karta da bulaşır ve o kartın seçimi düşer.**
+- Claude, `DeselectBlock` fonksiyonunu eklerken önemli bir şey buldu: kart tıklaması bir **DoOnce** ile kilitleniyor. Sadece `SetSelected(false)` çağrılsaydı, temizlenen kart bir daha seçilemezdi. Bu yüzden DoOnce'ı da sıfırlayan `MakeSelectable` kullanıldı.
+
+### Görsel aşamalar (hepsi yalnızca `Vize` klasöründe)
+
+| Aşama | Ne yapıldı | Benim kararım / düzeltmem |
+|---|---|---|
+| Kart görünümü | `M_Card`: yuvarlak köşeli kart, çerçeve, materyal içinde çizilen semboller (daire/üçgen/kare/virüs), alt şerit. Unlit. 5 renk instance'ı | İlk sürümde daire oval ve üçgen yan çıktı, renkler soluktu. Eksen hatasını ve renk paletini ben bildirdim |
+| Virüs efekti | Virüslü kart nabız gibi parlıyor. Bulaşınca büyüyüp, temizlenince küçülüp geri dönen "pop" animasyonu | İki hatayı plan aşamasında yakaladım: (1) Grid'in `bBreaking` koşulu yüzünden temizlenme animasyonu hiç oynamayacaktı, kartın kendi `bDying` bayrağı kullanıldı; (2) fare kartın üstündeyken kart büyük kalabilirdi, `bHovered` eklendi |
+| Seçim ve flip | Seçili kart kendi rengini ve sembolünü koruyor, çerçevesi parlıyor (Dynamic Material Instance). Kırılan kartlar kendi sembolleriyle parlayıp küçülüyor. Kartlar soldan sağa dönerek açılıyor | Kırılma görünümünün yeni seçim görünümüyle tutarlı olmasını ve flip'in X yerine Y ekseninde olmasını ben istedim |
+| Arka plan + HUD | Koyu lacivert arka plan, yarı saydam HUD panelleri, oyun sonu karartması, aşı aktifken camgöbeği yazı. Debug "OYUN BİTTİ" yazısı kaldırıldı | Karanlık arka plan otomatik pozlamayı bozup her şeyi soldurdu. Sabit pozlama (PostProcessVolume) önerdim |
+
+### Claude'un bulduğu hatalar
+- **H05'ten gelen bir hata:** Fare karttan çekilince kart eski boyutuna dönmüyordu (OnEndCursorOver yanlış ölçeğe set ediyordu). Vize kopyasında düzeltildi; H05 lab teslim haliyle bırakıldı.
+- **InfectTimer:** EndGame'de InfectTimer temizlenmiyordu (kopyalama sırasında kaybolmuş olabilir). Ben "daha önce eklemiştik, kontrol et" deyince Claude eksikliği doğruladı ve ekledi.
+
+### Sınırlar
+- Unreal MCP'de Timeline'ın kendi değişkenine erişim olmadığı için Claude Timeline'ı sadece "her kare tetikleyici" olarak kullandı ve süreyi elle hesapladı.
+- Claude PIE ekran görüntüsünü çoğu zaman alamadı; görsel kontrollerin hepsini ben oyunda yaptım.
+- Bir kez editör grafik katmanında (D3D12) çöktü. Claude çökmeden önce kaydetmişti, iş kaybı olmadı.
 
 ## Kendi değerlendirmem
 Fikri, tasarım tablosunu ve virüs görünümü/ortaya çıkışı kısmını kendim kurdum. Satır/sütun hesabı gerektiren ve çok node tutan fonksiyonları (slaytta AreInLine için önerildiği gibi) Claude'a kurdurdum, ardından node'ları okuyup ne yaptıklarını yukarıdaki tabloda açıkladım. Claude'un tablosunu ve "yaptım" demesini değil, Play testini kanıt olarak kabul ettim.
