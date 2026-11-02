@@ -3,6 +3,7 @@
 **Öğrenci:** Eray Çocuk – 23020021023
 **Ders:** Dijital Oyun Geliştirme Projesi IV
 **Proje:** ThirdPersonForClaude (UE 5.8) – Level: `Content/23020021023/Vize/Maps/L_Vize_Bulmaca`
+**Blueprint'ler:** `Content/23020021023/Vize/Blueprints/` (BP_VirusGrid, BP_VirusBlock, BP_VirusController, BP_VirusGameMode, W_VirusHUD)
 **Araç:** Claude Code + Unreal MCP (Blueprint okuma/yazma araçları)
 **Lab'ın teslim edilen hali:** `h05-lab` git etiketi
 
@@ -68,6 +69,31 @@ Her seferinde aynı düzeni uyguladım:
 - **Okuma aracı yanıltıcı:** `read_graph_dsl` bazı pinleri (örn. AND'in 3. girişi) göstermedi. Claude bunu fark edip bağlantıları `get_node_infos` ile tek tek doğruladı.
 - **Node önbelleği:** PlayerController, BP_PuzzleGrid'deki yeni `UseVaccine` event'ini ilk başta göremedi; Claude farklı bir arama yoluyla çözdü.
 - **Benim fark ettiğim:** Claude'un bir uyarısı sayesinde EndGame'e InfectTimer/SpreadTimer temizleme adımını eklemeyi unuttuğumu gördüm (oyun bitince virüs çıkmaya devam ediyordu); düzelttim.
+
+---
+
+## Vize ile H05 lab'ının ayrılması
+
+**Sorun:** Vize mekaniklerini H05 lab'ının Blueprint'lerine (BP_PuzzleGrid, BP_PuzzleBlock vb.) eklediğim için L_H05_Bulmaca da virüslü açılıyordu. H05 lab'ını gösterirken vizeyi göstermek istemedim.
+
+| Adım | Yapan | Ne yapıldı? |
+|---|---|---|
+| Yedek commit (`9ccad86`) | **Ben** | Ayırmadan önceki çalışan hali kaydettim |
+| 5 asset'in kopyalanması ve referansların çevrilmesi | **Claude** | H05 BP'lerini `Vize/Blueprints` altına `BP_Virus*` adıyla kopyaladı. Spawn class'ı, değişken tipleri, fonksiyon parametreleri, Cast/Get Actor Of Class node'ları, Create Widget ve GameMode'un Controller class'ı yeni asset'lere çevrildi. L_Vize_Bulmaca'da Grid actor'ü ve GameMode Override değiştirildi. |
+| Test ve commit | **Ben** | Vize level'ını Play ile test edip commit attım |
+| H05'in geri alınması | **Ben** | Unreal kapalıyken `git checkout h05-lab -- Content/23020021023/H05`; geri gelen NewMap.umap'i `git rm` ile sildim |
+
+**Claude'un karşılaştığı engel:** Unreal MCP'de değişken tipini değiştiren bir araç yoktu. Tek yol değişkeni silip yeni tiple yeniden eklemekti, ama bu o değişkeni kullanan tüm node'ları da sildi. Claude durdu ve bana üç seçenek sundu (script ile yeniden kur / editör UI otomasyonu / elle yap). Ben script'i seçtim ve şu şartı koydum: "Kaydetmeden önce her BP'yi H05 orijinaliyle bağlantı bağlantı karşılaştır, compile hatası/uyarısı sıfır olmadan kaydetme."
+
+**Sonuç:**
+- Yaklaşık 50 node orijinal konumlarına yeniden kuruldu. Grid'in 17, Block'un 5 graph'ında bağlantılar H05 ile birebir aynı çıktı.
+- **Tek yapısal fark:** Block'taki `Grid` değişkeninin "Expose on Spawn" ayarı silinip yeniden eklemede kayboldu. Bunun yerine CreateBlock'ta spawn'dan sonra bir **Set Grid** node'u eklendi. Davranış aynı.
+- Claude yolda iki yan etkiyi kendisi fark edip düzeltti: yeniden eklenen parametrenin `Block1` adını alması ve "A/B/C/V" metinlerinin H05'in localization anahtarlarını kopyalaması.
+- Vize asset'lerinden H05'e kalan tek referans 4 H05 materyali (MI_Copper vb.).
+
+**Doğrulama:** L_H05_Bulmaca'da Virüs/Aşı satırı ve mor blok yok. L_Vize_Bulmaca'da virüs, temizleme ve aşı çalışıyor.
+
+**Öğrendiğim:** Bir haftanın lab'ını vize için doğrudan değiştirmek yerine baştan ayrı bir kopya üzerinde çalışmalıydım. Git etiketi (`h05-lab`) sayesinde lab'ı tek komutla geri alabildim.
 
 ## Kendi değerlendirmem
 Fikri, tasarım tablosunu ve virüs görünümü/ortaya çıkışı kısmını kendim kurdum. Satır/sütun hesabı gerektiren ve çok node tutan fonksiyonları (slaytta AreInLine için önerildiği gibi) Claude'a kurdurdum, ardından node'ları okuyup ne yaptıklarını yukarıdaki tabloda açıkladım. Claude'un tablosunu ve "yaptım" demesini değil, Play testini kanıt olarak kabul ettim.
