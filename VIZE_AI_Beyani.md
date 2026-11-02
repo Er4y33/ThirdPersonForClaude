@@ -14,7 +14,8 @@
 | | |
 |---|---|
 | **Ana mekanik: Virüs** | Her 6 sn'de rastgele bir blok virüslenir (mor, "V"). Virüs her 3 sn'de bir sağ/sol/üst/alt komşusuna yayılır. Virüslü blok tıklanamaz ve rastgele değişime girmez. Bir eşleşme kırılınca, kırılan blokların komşusundaki virüsler temizlenir (+10 puan). Virüs sayısı 8'e ulaşırsa "VİRÜS KAZANDI" ile oyun biter. |
-| **Yan mekanik: Aşı** | E tuşu virüsün yayılmasını 4 sn durdurur. Oyun başına 2 hak. HUD'da "Aşı: 1  AKTİF" olarak görünür. |
+| **Yan mekanik: Aşı** | E tuşu aşı modunu açar ("Aşı: N  HEDEF SEÇ"). Oyuncu bir karta tıklar: kart virüslüyse temizlenir (+10), her durumda 5 sn bağışık olur (yeşil çerçeve) ve virüs ona bulaşamaz. Oyun başına 2 hak, sağ tık iptal eder (hak harcanmaz). *(İlk sürümde aşı 4 sn yayılmayı durduruyordu; aşağıda neden değiştiğini anlattım.)* |
+| **Bitiş** | 8 virüs → "VİRÜS KAZANDI". Süre biter ve virüs 8'in altındaysa → "HAYATTA KALDIN!" + puan. |
 
 **Mekanik mi, kural mı?** Virüs kaldırılırsa oyunun hedefi ("virüsü temizle, 8'e ulaştırma") ortadan kalkar ve oyun başka bir oyuna dönüşür; bu yüzden mekanik. Aşı, oyuncuya yeni bir eylem (E tuşu) kazandırır ve ana mekaniği destekler.
 
@@ -30,7 +31,8 @@
 | SpreadVirus timer (3 sn), EndGame'e timer temizleme | **Ben (elle)** | |
 | `CountInfected`, `CureNeighbors`, `CheckVirusLimit`, BreakMatched/CountdownTick bağlantıları | **Claude** | Virüsleri sayar; kırılan bloğun 4 komşusundaki virüsü temizler (+10); 8 virüste oyunu bitirir |
 | HUD `txtVirus` + UpdateHud satırı | **Ben (elle)** | "Virüs: X/8" |
-| Aşı: `VaccineCharges`, `bVaccinated`, `UseVaccine`, E tuşu, `txtVaccine` | **Claude** | E → hak > 0 ve aşı aktif değilse: hak −1, 4 sn boyunca `SpreadVirus` çalışmaz |
+| Aşı (ilk sürüm): `VaccineCharges`, `bVaccinated`, `UseVaccine`, E tuşu, `txtVaccine` | **Claude** | E → hak > 0 ve aşı aktif değilse: hak −1, 4 sn boyunca `SpreadVirus` çalışmaz *(sonradan değiştirildi)* |
+| Aşı (son sürüm): `bVaccineMode`, `ApplyVaccine`, `CancelVaccineMode`, Block'ta `bImmune` / `MakeImmune` | **Claude** (tasarım benim) | E → aşı modu; tıklanan kart temizlenir ve 5 sn bağışık olur |
 
 ---
 
@@ -56,7 +58,8 @@ Her seferinde aynı düzeni uyguladım:
 | Virüs yalnızca sağ/sol/üst/alt komşulara yayılıyor (çapraz yok, kenardan karşıya atlamıyor) | ✅ |
 | Virüslü bloğun yanında eşleşme kırınca virüs temizleniyor, puan artıyor | ✅ |
 | "Virüs: X/8" sayacı canlı güncelleniyor; 8'de "VİRÜS KAZANDI" | ✅ |
-| E → "Aşı: 1  AKTİF"; 4 sn boyunca mevcut virüslerin yanına yayılma olmuyor (yalnızca rastgele yeni virüs çıkabiliyor); 4 sn sonra "AKTİF" kalkıyor | ✅ |
+| *(İlk sürüm)* E → "Aşı: 1  AKTİF"; 4 sn boyunca yayılma olmuyor | ✅ |
+| *(Son sürüm)* E → "HEDEF SEÇ"; tıklanan virüslü kart temizleniyor, 5 sn yeşil çerçeveyle bağışık kalıyor; sağ tık iptal ediyor | ✅ |
 | 2 hak bitince E hiçbir şey yapmıyor | ✅ |
 | Süre bitince ya da "VİRÜS KAZANDI"da bütün timer'lar duruyor | ✅ |
 
@@ -111,6 +114,19 @@ Test sırasında virüsün **seçili kartlara hiç bulaşmadığını** fark ett
 | Virüs efekti | Virüslü kart nabız gibi parlıyor. Bulaşınca büyüyüp, temizlenince küçülüp geri dönen "pop" animasyonu | İki hatayı plan aşamasında yakaladım: (1) Grid'in `bBreaking` koşulu yüzünden temizlenme animasyonu hiç oynamayacaktı, kartın kendi `bDying` bayrağı kullanıldı; (2) fare kartın üstündeyken kart büyük kalabilirdi, `bHovered` eklendi |
 | Seçim ve flip | Seçili kart kendi rengini ve sembolünü koruyor, çerçevesi parlıyor (Dynamic Material Instance). Kırılan kartlar kendi sembolleriyle parlayıp küçülüyor. Kartlar soldan sağa dönerek açılıyor | Kırılma görünümünün yeni seçim görünümüyle tutarlı olmasını ve flip'in X yerine Y ekseninde olmasını ben istedim |
 | Arka plan + HUD | Koyu lacivert arka plan, yarı saydam HUD panelleri, oyun sonu karartması, aşı aktifken camgöbeği yazı. Debug "OYUN BİTTİ" yazısı kaldırıldı | Karanlık arka plan otomatik pozlamayı bozup her şeyi soldurdu. Sabit pozlama (PostProcessVolume) önerdim |
+
+### Aşının yeniden tasarımı ve kazanma ekranı
+Projeyi bitirince objektif bir değerlendirme yaptım ve iki zayıflık buldum:
+1. **Aşı pasifti.** 2 × 4 sn, 60 saniyelik oyunun sadece 8 saniyesiydi ve oyuncuya bir karar vermiyordu ("bas ve bekle").
+2. **Kazanma durumu yoktu.** Süre bitince sadece "OYUN BİTTİ" yazıyordu.
+
+**Çözüm:** Aşıyı **hedefli** yaptım. Artık oyuncu **hangi karta** aşı yapacağına karar veriyor: virüslü kartı hemen mi temizlesin, yoksa virüsün önündeki temiz kartı mı korusun? Süre bitince de virüs 8'in altındaysa "HAYATTA KALDIN!" ve puan gösteriliyor.
+
+- Plan aşamasında Claude, bağışık kartın her 2 sn'deki rastgele değişimde yeşil görünümünü kaybedeceğini fark etti ve RandomizeBlocks'un da bağışık kartı atlamasını ekledi.
+- Ben de oyun aşı modu açıkken biterse HUD'da "HEDEF SEÇ" yazısının kalacağını fark ettim; EndGame'e modu kapatma adımı eklendi.
+- Eski `bVaccinated` değişkeni ve 4 sn'lik bekleme mantığı tamamen silindi.
+
+**Doğrulama:** E ile mod açılıyor; virüslü kart temizlenip yeşil çerçeve alıyor; virüslerin ortasındaki bağışık kart enfekte olmadı; "HAYATTA KALDIN!" ve "VİRÜS KAZANDI" ekranları doğru çıkıyor.
 
 ### Claude'un bulduğu hatalar
 - **H05'ten gelen bir hata:** Fare karttan çekilince kart eski boyutuna dönmüyordu (OnEndCursorOver yanlış ölçeğe set ediyordu). Vize kopyasında düzeltildi; H05 lab teslim haliyle bırakıldı.
