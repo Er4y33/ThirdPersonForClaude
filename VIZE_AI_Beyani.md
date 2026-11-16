@@ -137,5 +137,33 @@ Projeyi bitirince objektif bir değerlendirme yaptım ve iki zayıflık buldum:
 - Claude PIE ekran görüntüsünü çoğu zaman alamadı; görsel kontrollerin hepsini ben oyunda yaptım.
 - Bir kez editör grafik katmanında (D3D12) çöktü. Claude çökmeden önce kaydetmişti, iş kaybı olmadı.
 
+## Hoca geri bildirimi sonrası güncelleme (16 Kasım)
+
+**Geri bildirim:** Ders sırasında hocama gösterdim. "Seviye sistemi gibi değil ama süre azalabilir, farklı zorluklar eklenebilir; aşının akıcılığı hakkında bir şeyler yapılabilir" dedi.
+
+**Tasarım kararlarım:** Oyunu durduran bir tur/seviye sistemi yerine **kesintisiz zorlaşma** seçtim. Sayıları ben belirledim: oyun 60 sn kalıyor, her 10 sn'de virüs çıkma süresi 0,5 sn azalıyor (6 → 5,5 → … → 3,5), en düşük sınır 3 sn, yayılma 3 sn'de sabit. İlk önerim "6 → 5 → 5 → 4 → 4 → 3" idi; bu durumda bazı 10 saniyelerde hızlanma olmadan "hızlandı" yazısı çıkacağını fark edince her seferinde 0,5 azalmaya geçtim. Aşı için: zaten yeşil çerçeve aşının işe yaradığını gösteriyordu; eksik olan **hedef seçerken** geri bildirimdi.
+
+**Bu bölümü Claude Code kullanmadan, elle yaptım.** Claude'u (sohbet) "öğretmen modu"nda kullandım: önce bana soru sordu, ben cevapladım, yanlışlarımı düzeltti, sonra node node yönlendirdi.
+
+| Parça | Ne yapıyor? |
+|---|---|
+| `InfectInterval` (Float, 6,0) | Virüs çıkma süresi. BeginPlay'deki timer artık sabit 6 yerine bunu kullanıyor |
+| `SpeedUp` | InfectTimer'ı durdurur → `InfectInterval = Max(InfectInterval − 0,5, 3)` → timer'ı yeni süreyle yeniden kurar → yeni handle'ı **InfectTimer'a kaydeder** → HUD'da uyarıyı gösterir |
+| CountdownTick bağlantısı | `TimeLeft <= 0` Branch'inin **False** kolunda: `TimeLeft % 10 == 0` ise SpeedUp, sonra Check Virus Limit |
+| W_VirusHUD: `txtSpeedUp` + `SpeedUpShake` animasyonu + `ShowSpeedUp` event'i | Virüs renginde "VİRÜS HIZLANDI!" yazısı görünür olur, titrer, 1,5 sn sonra gizlenir |
+| BP_VirusBlock hover | Aşı modundaysa (`Grid → bVaccineMode`) fare üstündeki kartın `EmissiveStrength` parametresi 0,6 olur; fare çıkınca **koşulsuz** 0'a döner |
+
+**Öğrendiklerim ve düzelttiğim hatalar:**
+- Çalışan bir timer'ın süresi değiştirilemiyor; durdurup yeniden kurmak gerekiyor. İlk denememde yeni handle'ı InfectTimer'a **bağlamamıştım**; bu halde EndGame eski handle'ı durduracak ve oyun bitince virüs çıkmaya devam edecekti.
+- `SET InfectInterval` kutusuna önce 0,5 yazmıştım ("0,5 yap"); doğrusu eski değerden 0,5 çıkarmak.
+- Alt sınır için **Max**, üst sınır için **Min** kullanılır (ilk cevabım Min'di).
+- SpeedUp'ı önce yanlışlıkla "süre bitti" yolundaki Check Virus Limit'in önüne bağladım; doğru yer "süre devam ediyor" (False) kolu. Sıra da önemli: önce SpeedUp, sonra Check Virus Limit, böylece virüs 8'e ulaşırsa EndGame **en son** çalışıp timer'ı kesin durduruyor. False kolunda `TimeLeft > 0` zaten garanti olduğu için ayrıca kontrol gerekmiyor.
+- Parlama için çerçeve rengi veya `Selected` yerine `EmissiveStrength`'i seçtim, çünkü ona başka hiçbir sistem (seçim, virüs, bağışıklık) dokunmuyor; fare çıkınca güvenle 0'a dönülebiliyor. Söndürmede Branch kullanmadım: tıklayınca aşı modu kapandığı için Branch olsaydı kart parlak kalırdı.
+- `Delay` latent bir düğüm olduğu için fonksiyon içinde kullanılamıyor; bu yüzden uyarıyı HUD'da bir Custom Event (`ShowSpeedUp`) ile yaptım.
+
+**Doğrulama (Play):** Süre 50, 40, 30, 20, 10'da "VİRÜS HIZLANDI!" çıkıp titriyor; virüsler giderek sıklaşıyor; HAYATTA KALDIN / VİRÜS KAZANDI sonrası yeni virüs çıkmıyor; Message Log'da hata yok. Normal oyunda karta gelince kart sadece büyüyor, aşı modunda ayrıca parlıyor, fare çekilince ya da tıklandıktan sonra sönüyor.
+
+**Commit'ler:** `250ebe8` (zorluk artışı), `c263c4f` ("VİRÜS HIZLANDI!" uyarısı), `d6a782d` (kart parlaması).
+
 ## Kendi değerlendirmem
 Fikri, tasarım tablosunu ve virüs görünümü/ortaya çıkışı kısmını kendim kurdum. Satır/sütun hesabı gerektiren ve çok node tutan fonksiyonları (slaytta AreInLine için önerildiği gibi) Claude'a kurdurdum, ardından node'ları okuyup ne yaptıklarını yukarıdaki tabloda açıkladım. Claude'un tablosunu ve "yaptım" demesini değil, Play testini kanıt olarak kabul ettim.
