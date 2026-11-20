@@ -166,5 +166,12 @@ Projeyi bitirince objektif bir değerlendirme yaptım ve iki zayıflık buldum:
 
 **Commit'ler:** `250ebe8` (zorluk artışı), `c263c4f` ("VİRÜS HIZLANDI!" uyarısı), `d6a782d` (kart parlaması).
 
+## Blueprint yorumları (20 Kasım)
+
+BP_VirusGrid fonksiyonlarına (GetNeighbor, SpreadVirus, CureNeighbors, DeselectBlock, ApplyVaccine, SpeedUp, EndGame, CountdownTick'teki hızlanma bölümü) ve W_VirusHUD'daki ShowSpeedUp'a renkli Comment kutuları ekledim (mor: virüs, yeşil: aşı, turuncu: zorluk, siyah: oyun sonu).
+- **Yorum metinlerini** Claude (sohbet) yazdı; içerikleri önceden birlikte doğruladığımız fonksiyon açıklamalarına dayanıyor.
+- **Claude Code + Unreal MCP** ile yerleştirmeyi denedim. Araçlar Comment kutusu oluşturabiliyor ama başlık metnini yazamıyordu; Claude Code hiçbir şeyi değiştirmeden durdu ve bunu bildirdi.
+- Bu yüzden **kutuları elle ekledim** (node'ları seç → C → başlık, renk, Font Size 18, Show Bubble When Zoomed). Node'ların mantığına, bağlantılarına ve konumlarına dokunulmadı.
+
 ## Kendi değerlendirmem
 Fikri, tasarım tablosunu ve virüs görünümü/ortaya çıkışı kısmını kendim kurdum. Satır/sütun hesabı gerektiren ve çok node tutan fonksiyonları (slaytta AreInLine için önerildiği gibi) Claude'a kurdurdum, ardından node'ları okuyup ne yaptıklarını yukarıdaki tabloda açıkladım. Claude'un tablosunu ve "yaptım" demesini değil, Play testini kanıt olarak kabul ettim.
