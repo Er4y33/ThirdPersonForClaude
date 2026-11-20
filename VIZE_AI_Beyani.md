@@ -5,7 +5,8 @@
 **Proje:** ThirdPersonForClaude (UE 5.8) – Level: `Content/23020021023/Vize/Maps/L_Vize_Bulmaca`
 **Blueprint'ler:** `Content/23020021023/Vize/Blueprints/` (BP_VirusGrid, BP_VirusBlock, BP_VirusController, BP_VirusGameMode, W_VirusHUD)
 **Araç:** Claude Code + Unreal MCP (Blueprint okuma/yazma araçları). Claude Code'un planlarını ve prompt'larımı ayrıca Claude (sohbet) ile değerlendirdim.
-**Lab'ın teslim edilen hali:** `h05-lab` git etiketi
+**Teslim edilen hali:** `vize` git etiketi
+**Antigravity (Claude Opus 5.5):** vize/vize-v1 etiketleri ve teslim öncesi kontrol.
 
 ---
 

@@ -37,16 +37,6 @@ Lab 1 ve Lab 2'deki tüm Blueprint'leri **elle** kurdum ve test ettim. Claude'u 
 | **Sonuç** | Claude aralık hesabıyla oranları doğruladı. R olmasaydı pure node iki kez hesaplanacağı için oranların **Common %60 / Rare %36 / Legendary %4** olacağını ve stream kaydığı için eşya seçiminin de değişeceğini açıkladı. |
 | **Doğrulama** | Hesabı kendim kontrol ettim (0,4 × 0,9 = 0,36; 0,4 × 0,1 = 0,04). Bu değişikliği oyunda denemedim; Claude da denemediğini belirtti. |
 
-## H02 Lab 3 – Saatli Bomba
-
-DOGP3'te Saatli Bomba projesi yapılmadığı için bu lab uygulanamadı. Bunun yerine aynı soruyu (macro ve function farkı) kendi Blueprint'im üzerinde sordum.
-
-| | |
-|---|---|
-| **Prompt** | "BP_HealthStation'ı oku. Hiçbir şeyi değiştirme. Gate bir macro, Heal bir function. Gate'i function olarak yazsaydık ne değişirdi, Heal'i macro yapsaydık ne değişirdi?" |
-| **Sonuç** | Gate function olamaz: function'ın tek exec girişi vardır ve çağrılar arasında durum (açık/kapalı) tutamaz. Heal macro olabilirdi ve davranışı değişmezdi; ancak macro her kullanıldığı yere kopyalanır, başka Blueprint'lerden çağrılamaz, override edilemez ve debug etmek zorlaşır. |
-| **Doğrulama** | Claude bu sırada BP_HealthStation'da yine **kaydedilmemiş bir değişiklik** olduğunu ve Event Tick'in eksik olduğunu bildirdi. Editörde kontrol ettim, uyarı doğruydu. Bağlantıyı düzeltip kaydettim ve Play ile tekrar test ettim. |
-
 ---
 
 ## Genel Değerlendirme
