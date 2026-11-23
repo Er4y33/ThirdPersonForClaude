@@ -43,6 +43,15 @@ CanSeePlayer'daki SET DotValue node'una breakpoint koydum, Dot Product ve Get Di
 
 ---
 
+## Teslim öncesi ek (23 Kasım): "GOZCU" yazısı
+
+PDF'teki örnek görüntüde gözcünün üstünde "GOZCU" yazısı vardı. BP_Watcher'a eklemek çemberdeki 8 gözcüde de yazı çıkaracağı ve teslim edilmiş Blueprint'i değiştireceği için yazıyı Claude Code + Unreal MCP ile **level'a ayrı bir Text Render Actor** olarak ekledim (Tabela_Gozcu, "Gozcu" klasörü).
+- Claude Code PlayerStart'a göre Yaw 0 önerdi. Viewport'ta gözcünün önünden (PDF'teki görünüm) baktığımda yazı **ayna gibi ters** çıktı; Yaw 180 yaptırdım.
+- Rotasyonu değiştirirken araç tabelanın konumunu (0,0,0)'a sıfırladı; Claude Code bunu geri okumada kendisi fark edip konumu düzeltti.
+- Hiçbir Blueprint'e dokunulmadı; yalnızca level kaydedildi.
+
+---
+
 ## Genel Değerlendirme
 - Slayttaki ders bu haftada da geçerliydi: **Claude'un tablosu bir iddia, level ise kanıt.** Tabloyu kendi hesabımla ve yukarıdan çektiğim görüntüyle karşılaştırdım.
 - Prompt'a "zeminin üstüne (Z = 0)" ekleyerek slayttaki örnekte yaşanan "gözcüler havada kaldı" sorununu önledim.

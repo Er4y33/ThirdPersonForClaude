@@ -39,6 +39,19 @@ Lab 1 ve Lab 2'deki tüm Blueprint'leri **elle** kurdum ve test ettim. Claude'u 
 
 ---
 
+## Teslim öncesi ek (23 Kasım): İstasyon tabelaları
+
+PDF'te isteğe bağlı olan ("İsterseniz Text Render ile istasyonun adını yazın") istasyon tabelalarını ekledim.
+
+| | |
+|---|---|
+| **Prompt (özet)** | "Sadece L_H03_AkisParkuru level'ına Text Render Actor ekle; hiçbir Blueprint'e ve mevcut actor'e dokunma. Metinler: CAN ISTASYONU, MATERYAL VITRINI (E), MAYIN (R: yeniden kur), ZORLUK PANELI (1-4), KALKAN (Q) / SILAH (F). Türkçe İ/Ş/Ğ kullanma. Önce planı göster, onayımı bekle." |
+| **Sonuç** | Claude Code istasyonların konum ve bounds'larını okuyup plan sundu. Oyuncunun -X'ten +X'e baktığını hesaplayıp Yaw 180 seçti; emin olmadığını söyleyip önce tek tabela ekledi. Ben Play'de düz okunduğunu doğruladıktan sonra kalan 4 tabelayı "Tabelalar" klasörüne ekleyip yalnızca level'ı kaydetti. |
+| **Doğrulama** | 5 tabelanın da viewport'ta ve Play'de okunduğunu, istasyonların eskisi gibi çalıştığını kontrol ettim. |
+| **Not** | Can İstasyonu'nda mesajın pede basmadan biraz önce çıktığını fark ettim. Claude Code'a yalnızca okuma yaptırdım: Box, pedden sadece 2,5–4 cm büyüktü; asıl sebep karakter kapsülünün yarıçapı. Teslim edilmiş Blueprint'i değiştirmemeye karar verdim. Claude Code 4 MCP çağrısını aynı mesajda gönderdiğini (CLAUDE.md'deki "tek tek" kuralına aykırı) kendisi bildirdi; sonuç etkilenmedi. |
+
+---
+
 ## Genel Değerlendirme
 - Claude'un açıklamaları büyük ölçüde doğruydu ve iki kez **benim gözden kaçırdığım bir hatayı** yakaladı.
 - Bazı MCP araçları (read_graph_dsl) yanıltıcı sonuç verebiliyor. Claude bunu fark edip başka araçla kontrol etti.
