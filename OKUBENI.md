@@ -25,5 +25,6 @@ Proje açılınca **Vize Ödevi** level'ı (`L_Vize_Bulmaca`) açılır.
 | H05 | `H05/Maps/L_H05_Bulmaca` | Bulmaca oyunu (lab hali, `h05-lab` etiketi) |
 | H06 | `H06/Maps/L_H06_Iletisim` | Basınç plakası odası, kol/sandık (E), tabela |
 | H06 | `H06/Maps/L_H06_ClaudeDene` | Claude ile kurulan 3 oda |
+| H10 | `H10/Maps/L_H10_Chaos` | Chaos simülasyon alanı: piramit, zıplayan top (PM_H10_Ziplak), sarkaç (Physics Constraint), kırılabilir duvar (GC_Duvar), BP_H10Top, BP_H10Karakter (F: top at, R: ragdoll). Bölüm 5 (pelerin) yapılmadı. |
 
-Her haftanın yapay zekâ kullanım beyanı kök klasörde: `H02_AI_Beyani.md` … `H06_AI_Beyani.md`.
+Her haftanın yapay zekâ kullanım beyanı kök klasörde: `H02_AI_Beyani.md` … `H10_AI_Beyani.md`.
